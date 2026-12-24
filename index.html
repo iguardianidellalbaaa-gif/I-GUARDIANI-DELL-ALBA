@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I Guardiani dell'Alba — Manga Ufficiale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --text: #f4f5f8;
+      --muted: #a4acc0;
+      --gold: #f5b942;
+      --crimson: #c83232;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 13, 18, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-size: 1rem;
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.92rem;
+      opacity: 0.9;
+    }
+
+    .nav-links a:hover {
+      color: var(--gold);
+    }
+
+    .ig-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--crimson), #8c1d1d);
+      color: #fff !important;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.88rem;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .menu-btn {
+      display: none;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    /* Hero con copertina */
+    .hero {
+      position: relative;
+      max-width: 1160px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+    }
+
+    .hero-box {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0e1118;
+      min-height: 460px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .hero-blur {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(22px) brightness(0.45);
+      transform: scale(1.1);
+    }
+
+    .hero-img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-height: 760px;
+      object-fit: contain;
+      object-position: center top;
+      display: block;
+    }
+
+    .hero-fallback {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      min-height: 460px;
+      padding: 48px 24px 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      background: radial-gradient(circle at top, rgba(245, 185, 66, 0.16), transparent 60%);
+    }
+
+    .hero-fallback code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: var(--gold);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: auto 0 0 0;
+      z-index: 2;
+      padding: 80px 24px 34px;
+      background: linear-gradient(to top, rgba(11, 13, 18, 0.96) 15%, rgba(11, 13, 18, 0.65) 60%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(19, 23, 34, 0.88);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: var(--gold);
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), #d98c1c);
+      color: #111;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.98rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Archivio */
+    .section {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 64px 20px 40px;
+    }
+
+    .section-head {
+      margin-bottom: 28px;
+    }
+
+    .kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .section-head h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card.ready {
+      cursor: pointer;
+    }
+
+    .card.ready:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+    }
+
+    .card.locked {
+      opacity: 0.65;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ep-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge.soon {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+    }
+
+    .badge.live {
+      background: rgba(245, 185, 66, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.08rem;
+      margin-top: 6px;
+    }
+
+    .card-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .card.ready .card-btn {
+      background: var(--gold);
+      color: #111;
+      border-color: transparent;
+    }
+
+    .card.locked .card-btn {
+      cursor: not-allowed;
+      color: var(--muted);
+    }
+
+    /* Footer minimale */
+    footer {
+      max-width: 1160px;
+      margin: 32px auto 0;
+      padding: 28px 20px 44px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Modal PDF */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 1000px;
+      height: 86vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-link, .modal-close {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .modal-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #090b10;
+    }
+
+    @media (max-width: 760px) {
+      .nav-links {
+        display: none;
+      }
+      .menu-btn {
+        display: inline-block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">I GUARDIANI DELL'ALBA</a>
+      <nav class="nav-links">
+        <a href="#top">Home</a>
+        <a href="#archivio">Archivio</a>
+        <a class="ig-pill" href="https://www.instagram.com/i_guardini_dell_alba?lqvp=eWYxemdiMG1vYTh6&utm_source=qr" target="_blank" rel="noopener noreferrer">Instagram</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-label="Apri menu">☰</button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="#top">Home</a>
+      <a href="#archivio">Archivio</a>
+      <a href="https://www.instagram.com/i_guardini_dell_alba?lqvp=eWYxemdiMG1vYTh6&utm_source=qr" target="_blank" rel="noopener noreferrer">Instagram (@i_guardini_dell_alba)</a>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-box">
+      <img
+        src="copertina.png"
+        alt=""
+        aria-hidden="true"
+        class="hero-blur"
+        onerror="this.style.display='none'"
+      />
+      <img
+        src="copertina.png"
+        alt="Copertina de I Guardiani dell'Alba"
+        class="hero-img"
+        id="heroCover"
+        onerror="this.style.display='none'; document.getElementById('heroFallback').style.display='flex';"
+      />
+      <div class="hero-fallback" id="heroFallback" style="display:none;">
+        <strong>COPERTINA IN ATTESA</strong>
+        <p style="color: var(--muted); max-width: 440px;">
+          Carica l'immagine rinominata <code>copertina.png</code> nella stessa cartella di <code>index.html</code> per mostrarla qui.
+        </p>
+      </div>
+
+      <div class="hero-overlay">
+        <div class="tags">
+          <span class="tag">#Shōnen</span>
+          <span class="tag">#Fantasy</span>
+          <span class="tag">#Azione</span>
+          <span class="tag">#Manga Italiano</span>
+        </div>
+        <a
+          class="hero-cta"
+          href="https://www.instagram.com/i_guardini_dell_alba?lqvp=eWYxemdiMG1vYTh6&utm_source=qr"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Seguici su Instagram
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <main class="section" id="archivio">
+    <div class="section-head">
+      <div class="kicker">Archivio Ufficiale</div>
+      <h1>Stagione 1 — Episodi e Capitoli</h1>
+    </div>
+    <div class="grid" id="episodesGrid"></div>
+  </main>
+
+  <footer>
+    © <span id="year"></span> I Guardiani dell'Alba — Tutti i diritti riservati.
+  </footer>
+
+  <div class="modal" id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modalTitle">Episodio</strong>
+        <div class="modal-actions">
+          <a class="modal-link" id="modalOpenTab" href="#" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+          <button class="modal-close" id="modalClose" type="button">Chiudi</button>
+        </div>
+      </div>
+      <iframe class="modal-frame" id="modalFrame" title="Lettore PDF episodio"></iframe>
+    </div>
+  </div>
+
+  <script>
+    // Aggiorna qui ogni settimana quando esce una nuova puntata:
+    // 1. Carica il PDF (es. episodi/ep-01.pdf)
+    // 2. Inserisci il titolo e pdfUrl
+    // 3. Imposta rilasciato: true
+    const episodi = [
+      { numero: 1, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 2, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 3, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 4, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 5, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 6, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 7, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 8, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 9, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 10, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 11, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 12, titolo: "Prossimamente", pdfUrl: "", rilasciato: false }
+    ];
+
+    const grid = document.getElementById("episodesGrid");
+    const modal = document.getElementById("pdfModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalFrame = document.getElementById("modalFrame");
+    const modalOpenTab = document.getElementById("modalOpenTab");
+    const modalClose = document.getElementById("modalClose");
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    episodi.forEach((ep) => {
+      const card = document.createElement("article");
+      const isReady = Boolean(ep.rilasciato && ep.pdfUrl);
+      card.className = `card ${isReady ? "ready" : "locked"}`;
+
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="ep-num">Episodio ${String(ep.numero).padStart(2, "0")}</span>
+            <span class="badge ${isReady ? "live" : "soon"}">${isReady ? "Disponibile" : "Prossimamente"}</span>
+          </div>
+          <h2 class="card-title">${isReady ? ep.titolo : "Prossimamente"}</h2>
+        </div>
+        <button class="card-btn" type="button" ${isReady ? "" : "disabled"}>
+          ${isReady ? "Leggi PDF" : "Prossimamente"}
+        </button>
+      `;
+
+      if (isReady) {
+        card.addEventListener("click", () => {
+          modalTitle.textContent = `Episodio ${String(ep.numero).padStart(2, "0")} — ${ep.titolo}`;
+          modalFrame.src = ep.pdfUrl;
+          modalOpenTab.href = ep.pdfUrl;
+          modal.classList.add("open");
+        });
+      }
+
+      grid.appendChild(card);
+    });
+
+    function closeModal() {
+      modal.classList.remove("open");
+      modalFrame.src = "";
+    }
+
+    modalClose.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+    menuBtn.addEventListener("click", () => {
+      mobileMenu.classList.toggle("open");
+    });
+  </script>
+</body>
+</html>
