@@ -6,12 +6,12 @@
   <title>I Guardiani dell'Alba — Manga Ufficiale</title>
 
   <!-- Google Analytics 4 (sostituisci G-XXXXXXXXXX con il tuo Measurement ID) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V6CWV4YVKL"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-V6CWV4YVKL');
+    gtag('config', 'G-XXXXXXXXXX');
   </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -553,144 +553,63 @@
       tryNext();
     })();
 
+    // Lista fissa: quando carichi un nuovo PDF su GitHub, aggiorna qui titolo, pdfUrl e rilasciato: true
+    const episodi = [
+      { numero: 1, titolo: "Episodio 01", pdfUrl: "episodio%20ep01.pdf", rilasciato: true },
+      { numero: 2, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 3, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 4, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 5, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 6, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 7, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 8, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 9, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 10, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 11, titolo: "Prossimamente", pdfUrl: "", rilasciato: false },
+      { numero: 12, titolo: "Prossimamente", pdfUrl: "", rilasciato: false }
+    ];
+
     const grid = document.getElementById("episodesGrid");
     const modal = document.getElementById("pdfModal");
     const modalTitle = document.getElementById("modalTitle");
     const modalFrame = document.getElementById("modalFrame");
     const modalOpenTab = document.getElementById("modalOpenTab");
     const modalClose = document.getElementById("modalClose");
+
     document.getElementById("year").textContent = new Date().getFullYear();
 
-    function detectRepoFromPages() {
-      const host = window.location.hostname; // es. iguanianidellalbaaa-gif.github.io
-      if (!host.endsWith(".github.io")) return null;
-      const owner = host.replace(".github.io", "");
-      const parts = window.location.pathname.split("/").filter(Boolean);
-      const repo = parts.length > 0 ? parts[0] : `${owner}.github.io`;
-      return { owner, repo };
-    }
+    episodi.forEach((ep) => {
+      const card = document.createElement("article");
+      const isReady = Boolean(ep.rilasciato && ep.pdfUrl);
+      card.className = `card ${isReady ? "ready" : "locked"}`;
 
-    function matchEpisodeNumber(filename) {
-      const clean = decodeURIComponent(filename).toLowerCase();
-      if (!clean.endsWith(".pdf")) return null;
-      const m = clean.match(/(?:^|[\/_\-\s])(?:ep|episodio)[\s_\-]*0?(\d{1,2})\.pdf$/);
-      if (!m) return null;
-      const n = Number(m[1]);
-      return n >= 1 && n <= 12 ? n : null;
-    }
-
-    function buildCandidateUrls(n) {
-      const p2 = String(n).padStart(2, "0");
-      return [
-        `ep-${p2}.pdf`,
-        `ep${p2}.pdf`,
-        `ep-${n}.pdf`,
-        `episodio ep${p2}.pdf`,
-        `episodio-${p2}.pdf`,
-        `episodi/ep-${p2}.pdf`,
-        `episodi/episodio ep${p2}.pdf`
-      ];
-    }
-
-    async function urlExists(url) {
-      try {
-        const res = await fetch(encodeURI(url), { method: "HEAD", cache: "no-store" });
-        return res.ok;
-      } catch {
-        return false;
-      }
-    }
-
-    async function resolveEpisodes() {
-      const episodes = Array.from({ length: 12 }, (_, i) => ({
-        numero: i + 1,
-        titolo: `Episodio ${String(i + 1).padStart(2, "0")}`,
-        pdfUrl: ""
-      }));
-
-      // 1) Tentativo via GitHub API (legge i file già caricati senza modificare index.html)
-      const repoInfo = detectRepoFromPages();
-      if (repoInfo) {
-        try {
-          const apiUrl = `https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/contents/`;
-          const res = await fetch(apiUrl, { cache: "no-store" });
-          if (res.ok) {
-            const items = await res.json();
-            for (const item of items) {
-              if (item.type === "file") {
-                const epNum = matchEpisodeNumber(item.name);
-                if (epNum && !episodes[epNum - 1].pdfUrl) {
-                  episodes[epNum - 1].pdfUrl = encodeURI(item.name);
-                }
-              }
-            }
-          }
-        } catch {
-          // Ignora errori di rate-limit API e passa al fallback HEAD
-        }
-      }
-
-      // 2) Fallback per eventuali episodi non trovati dall'API (o su altro hosting)
-      await Promise.all(
-        episodes.map(async (ep) => {
-          if (ep.pdfUrl) return;
-          for (const candidate of buildCandidateUrls(ep.numero)) {
-            if (await urlExists(candidate)) {
-              ep.pdfUrl = encodeURI(candidate);
-              break;
-            }
-          }
-        })
-      );
-
-      return episodes;
-    }
-
-    function renderEpisodes(episodes) {
-      grid.innerHTML = "";
-      episodes.forEach((ep) => {
-        const isReady = Boolean(ep.pdfUrl);
-        const card = document.createElement("article");
-        card.className = `card ${isReady ? "ready" : "locked"}`;
-
-        card.innerHTML = `
-          <div>
-            <div class="card-top">
-              <span class="ep-num">Episodio ${String(ep.numero).padStart(2, "0")}</span>
-              <span class="badge ${isReady ? "live" : "soon"}">${isReady ? "Disponibile" : "Prossimamente"}</span>
-            </div>
-            <h2 class="card-title">${isReady ? ep.titolo : "Prossimamente"}</h2>
+      card.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="ep-num">Episodio ${String(ep.numero).padStart(2, "0")}</span>
+            <span class="badge ${isReady ? "live" : "soon"}">${isReady ? "Disponibile" : "Prossimamente"}</span>
           </div>
-          <button class="card-btn" type="button" ${isReady ? "" : "disabled"}>
-            ${isReady ? "Leggi PDF" : "Prossimamente"}
-          </button>
-        `;
+          <h2 class="card-title">${isReady ? ep.titolo : "Prossimamente"}</h2>
+        </div>
+        <button class="card-btn" type="button" ${isReady ? "" : "disabled"}>
+          ${isReady ? "Leggi PDF" : "Prossimamente"}
+        </button>
+      `;
 
-        if (isReady) {
-          card.addEventListener("click", () => {
-            modalTitle.textContent = `${ep.titolo}`;
-            modalFrame.src = ep.pdfUrl;
-            modalOpenTab.href = ep.pdfUrl;
-            modal.classList.add("open");
-            if (typeof gtag === "function") {
-              gtag("event", "apri_episodio", { episodio: ep.numero, titolo: ep.titolo });
-            }
-          });
-        }
+      if (isReady) {
+        card.addEventListener("click", () => {
+          modalTitle.textContent = `Episodio ${String(ep.numero).padStart(2, "0")} — ${ep.titolo}`;
+          modalFrame.src = ep.pdfUrl;
+          modalOpenTab.href = ep.pdfUrl;
+          modal.classList.add("open");
+          if (typeof gtag === "function") {
+            gtag("event", "apri_episodio", { episodio: ep.numero, titolo: ep.titolo });
+          }
+        });
+      }
 
-        grid.appendChild(card);
-      });
-    }
-
-    // Mostra subito le card in attesa e aggiorna appena il controllo termina
-    renderEpisodes(
-      Array.from({ length: 12 }, (_, i) => ({
-        numero: i + 1,
-        titolo: `Episodio ${String(i + 1).padStart(2, "0")}`,
-        pdfUrl: ""
-      }))
-    );
-    resolveEpisodes().then(renderEpisodes);
+      grid.appendChild(card);
+    });
 
     function closeModal() {
       modal.classList.remove("open");
